@@ -41,7 +41,8 @@ public class EmpireStun extends Spell {
 
     @Override
     public void atExecutingLocation(Location loc, Player p) {
-        p.getWorld().spawnParticle(Particle.DRAGON_BREATH, loc, 100, 0.5, 1, 0.5, 0.1);
+        p.getWorld().spawnParticle(Particle.DRAGON_BREATH, loc, 100, 0.5, 1, 0.5, 0.1,
+                1.0f); // 1.21.9+: DRAGON_BREATH requires a Float (power)
         p.getWorld().spawnParticle(Particle.WITCH, loc, 100, 0.5, 1, 0.5, 0.1);
         p.getWorld().spawnParticle(Particle.DUST, loc, 75, 0.5, 1, 0.5, 3, new Particle.DustOptions(Color.fromRGB(255, 0, 233), 2));
 

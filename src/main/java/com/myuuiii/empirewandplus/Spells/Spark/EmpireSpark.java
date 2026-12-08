@@ -32,7 +32,8 @@ public class EmpireSpark extends SparkSpellBase {
     public void atExecutingLocation(Location loc, Player p) {
         loc = loc.add(0, 1, 0);
         loc.getWorld().spawnParticle(Particle.LARGE_SMOKE, loc, 100, 0.8, 0.8, 0.8, 0.01);
-        loc.getWorld().spawnParticle(Particle.EFFECT, loc, 100, 0.8, 0.8, 0.8, 0.05);
+        loc.getWorld().spawnParticle(Particle.EFFECT, loc, 100, 0.8, 0.8, 0.8, 0.05,
+                new Particle.Spell(Color.WHITE, 1.0f)); // 1.21.9+: EFFECT requires Spell data
     }
 
     @Override
