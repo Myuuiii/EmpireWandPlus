@@ -22,6 +22,11 @@ public abstract class Spell implements ISpell {
         }
     }
 
+    /**
+     * Maximum distance in blocks used to find the targeted block when casting.
+     * Return {@code 0} for self-cast spells: they execute at the caster's location
+     * and no raytrace is performed.
+     */
     public abstract int getMaxReach();
 
     public abstract double getInRangeDistance();
