@@ -16,6 +16,12 @@ import java.util.List;
 
 public class WandMethods {
 
+    /**
+     * Upper bound for target-block raytracing. CraftBukkit clamps line-of-sight
+     * traces to 120 blocks anyway; anything above that risks loading chunks.
+     */
+    private static final int MAX_TARGET_DISTANCE = 120;
+
     public static void CycleSpell(Player p, ItemStack wandItem, ItemMeta meta, List<String> spells, Wand wand) {
         List<String> loreItems = new ArrayList<>();
 
@@ -38,13 +44,32 @@ public class WandMethods {
             e.setCancelled(true);
             
             // Retrieve the spell that is to be executed
-            Spell spell = EmpireWandPlus.spellHashMap.get(wand.getItemMeta().getLore().get(0));
+            ItemMeta meta = wand.getItemMeta();
+            if (meta == null || !meta.hasLore() || meta.getLore().isEmpty()) return;
+
+            Spell spell = EmpireWandPlus.spellHashMap.get(meta.getLore().get(0));
+            if (spell == null) return;
 
             // Get the target location
-            final Location loc = p.getTargetBlock(null, spell.getMaxReach()).getLocation();
+            final Location loc = getTargetLocation(p, spell);
 
             // Execute the spell given the targeted location and player
             spell.Execute(loc, p);
         }
+    }
+
+    /**
+     * Resolves where a spell should be executed.
+     * <p>
+     * Spells with a max reach of {@code 0} or less are self-cast and use the player's own location.
+     * This must never reach {@code getTargetBlock}, because Bukkit treats a distance of {@code 0}
+     * as "no limit": looking at the sky would then raytrace forever on the main thread.
+     */
+    private static Location getTargetLocation(Player p, Spell spell) {
+        int reach = spell.getMaxReach();
+        if (reach <= 0) {
+            return p.getLocation();
+        }
+        return p.getTargetBlock(null, Math.min(reach, MAX_TARGET_DISTANCE)).getLocation();
     }
 }
